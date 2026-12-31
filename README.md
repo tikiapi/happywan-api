@@ -2,7 +2,7 @@
 
 <h1 align="center">HappyWan API</h1>
 
-<p align="center"><b>HappyWan costs $0.07 a second at 720p on TikiAPI: $2.10 for a whole 30-second video. Alibaba's own price is $2.48.</b><br>Working examples in Python and Node.js: a video from text, from a photo, between two frames, and from several references at once.</p>
+<p align="center"><b>HappyWan costs $0.07 a second at 720p on TikiAPI: $2.10 for a whole 30-second video. The official price is $2.48.</b><br>Working examples in Python and Node.js: a video from text, from a photo, between two frames, and from several references at once.</p>
 
 <p align="center">
 <a href="https://tikiapi.com/dashboard/keys"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-key-dark.webp"><img src="assets/button-key-light.webp" alt="Get an API key" width="188"></picture></a>
@@ -55,9 +55,9 @@ curl https://api.tikiapi.com/v1/generations \
   -H "Content-Type: application/json" \
   -d '{
     "model": "happywan",
-    "prompt": "A golden tiki statue in sunglasses rides a wave at sunset, camera low over the water, warm light",
+    "prompt": "Family dinner, warm lamp light. Grandma puts down her spoon and says: \"I bought a motorcycle.\" Everyone freezes, a fork falls. Slow push in on her smile",
     "duration": 10,
-    "aspect_ratio": "16:9",
+    "aspect_ratio": "9:16",
     "resolution": "720p"
   }'
 
@@ -96,7 +96,7 @@ curl https://api.tikiapi.com/v1/generations/GENERATION_ID \
 | Field | Type | Required | Value |
 | --- | --- | --- | --- |
 | `model` | string | Yes | happywan |
-| `prompt` | string | Yes | What happens in the video. Up to 4,000 characters. |
+| `prompt` | string | Yes | What happens in the video. Up to 25,000 characters: the estimate says how many with your settings. |
 | `duration` | integer | Yes | Length in seconds, 2 to 45. You pay for exactly this many. |
 | `aspect_ratio` | string | No | One of 16:9, 9:16, 1:1, 4:3, 3:4, 21:9. |
 | `resolution` | string | No | 480p, 720p, 1080p |
@@ -150,10 +150,28 @@ Every error has the same shape: `{ "error": { "code", "message", "retryable", "r
 ## Questions
 
 **Is HappyWan cheaper on TikiAPI than at Alibaba?**<br>
-Yes. 30-second video, 720p: $2.10 on TikiAPI, $2.48 at Alibaba's published price. That is 15% less.
+Yes. 30-second video, 720p: $2.10 on TikiAPI, the official price is $2.48. That is 15% less.
+
+**Is HappyWan free?**<br>
+No, but a first try costs little: a 5-second video at 480p is $0.18, paid from a balance you top up with $5 or more. No subscription, and the balance never expires. Building an app? A test key is free and returns sample results.
 
 **How long can a HappyWan video be?**<br>
 From 2 to 45 seconds in one request. You choose the length with the duration parameter.
+
+**How do I turn a photo into a video with HappyWan?**<br>
+Open Create, pick HappyWan, add the photo as the first frame, say what should happen and press Generate. In the API, put the photo's link in images and set image_mode to first_frame. The video takes the shape of your photo.
+
+**Can HappyWan end on my picture (last frame, image_tail)?**<br>
+Yes. Put two links in images and set image_mode to first_last_frame: the video opens on the first picture and ends on the second. There is no separate image_tail field.
+
+**Can HappyWan keep the same character?**<br>
+Yes, from your pictures: add up to 30 pictures of the character and the place, and use the same ones for every video of a series.
+
+**HappyWan or Seedance 2.6?**<br>
+HappyWan makes up to 45 seconds in one take, Seedance 2.6 up to 30. A 10-second video at 720p costs $0.70 with HappyWan and $1.50 with Seedance 2.6. Seedance 2.6 comes in 720p, 1080p and 4K. Both are on one balance, so you can try the same idea on each.
+
+**Is there an MCP server for HappyWan?**<br>
+Yes: https://mcp.tikiapi.com/mcp. Add it to Claude, ChatGPT, Claude Code, Codex, Cursor or VS Code and ask for a video in the chat. You see the price first, and the video is made after your yes.
 
 **What resolution does HappyWan output?**<br>
 480p, 720p and 1080p. You pick it with the resolution parameter; each size has its own price.
@@ -161,8 +179,23 @@ From 2 to 45 seconds in one request. You choose the length with the duration par
 **Does HappyWan generate sound?**<br>
 Yes. Every video comes with audio generated together with the picture, in one pass.
 
-**Can I give HappyWan my own files?**<br>
-Yes. One request takes up to 30 images, up to 10 videos and up to 10 audio files.
+**What is HappyWan?**<br>
+HappyWan is Alibaba's AI video model. It makes 2 to 45 seconds of video with sound at 480p, 720p or 1080p, from text, pictures, videos and audio. On TikiAPI you can use it in the browser, from an AI agent over MCP or through the API.
+
+**How do I keep the same faces through the scene?**<br>
+Give a picture of every person and say in the prompt who is who. The Wrong Name, on [the model's page](https://tikiapi.com/models/happywan), was made from eight pictures: four people, a necklace and a book.
+
+**How do I name my files in the prompt?**<br>
+By their order: @vid1 is your first video, @img1 and @img2 are your first pictures. Say what each one is for, for example: Use @vid1 as the motion reference, the driver is the person in @img1.
+
+**Can I use my own images?**<br>
+Yes, up to 30 in one order as references, together with videos and audio. Or set image_mode to first_frame or first_last_frame to start the clip on your picture and end it on another one.
+
+**How do I call HappyWan from Python?**<br>
+Send a POST request to https://api.tikiapi.com/v1/generations with your key, then ask for the order until its status is succeeded, or give a webhook address and wait for our call. The examples above are ready to run.
+
+**How do I pay?**<br>
+In crypto: USDT, USDC, BTC, ETH and other coins. You top up your balance with any amount from $5 and spend it on what you make.
 
 ## The same key works for
 
